@@ -1,12 +1,22 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const directorSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  bio: String,
-  placeOfBirth: String,
-  birthday: String,
-  image: String,
-  status: { type: String, default: 'Active' }
-}, { timestamps: true });
+class Director extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Director', directorSchema);
+Director.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  name: { type: DataTypes.STRING, allowNull: false },
+  bio: DataTypes.TEXT,
+  placeOfBirth: DataTypes.STRING,
+  birthday: DataTypes.STRING,
+  image: DataTypes.STRING,
+  status: { type: DataTypes.STRING, defaultValue: 'Active' }
+}, {
+  sequelize,
+  modelName: 'Director',
+});
+
+module.exports = Director;

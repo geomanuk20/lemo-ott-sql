@@ -1,12 +1,22 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const actorSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  bio: String,
-  placeOfBirth: String,
-  birthday: String,
-  image: String,
-  status: { type: String, default: 'Active' }
-}, { timestamps: true });
+class Actor extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Actor', actorSchema);
+Actor.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  name: { type: DataTypes.STRING, allowNull: false },
+  bio: DataTypes.TEXT,
+  placeOfBirth: DataTypes.STRING,
+  birthday: DataTypes.STRING,
+  image: DataTypes.STRING,
+  status: { type: DataTypes.STRING, defaultValue: 'Active' }
+}, {
+  sequelize,
+  modelName: 'Actor',
+});
+
+module.exports = Actor;

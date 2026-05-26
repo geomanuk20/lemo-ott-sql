@@ -1,28 +1,38 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const sportsVideoSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  category: { type: mongoose.Schema.Types.ObjectId, ref: 'SportsCategory', required: true },
-  poster: { type: String },
-  landscapePoster: { type: String },
-  description: { type: String },
-  access: { type: String, default: 'Paid' },
-  date: { type: String },
-  duration: { type: String },
-  status: { type: String, default: 'Active' },
-  videoType: { type: String, default: 'Local' },
-  videoQuality: { type: String, default: 'Active' },
-  videoFile: { type: String },
-  videoFile480: { type: String },
-  videoFile720: { type: String },
-  videoFile1080: { type: String },
-  downloadable: { type: String, default: 'Inactive' },
-  downloadUrl: { type: String },
-  subtitlesActive: { type: String, default: 'Inactive' },
-  seoTitle: { type: String },
-  metaDescription: { type: String },
-  keywords: { type: String },
-  views: { type: Number, default: 0 },
-}, { timestamps: true });
+class SportsVideo extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('SportsVideo', sportsVideoSchema);
+SportsVideo.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  title: { type: DataTypes.STRING, allowNull: false },
+  category: { type: DataTypes.STRING, allowNull: false },
+  poster: { type: DataTypes.STRING },
+  landscapePoster: { type: DataTypes.STRING },
+  description: { type: DataTypes.TEXT },
+  access: { type: DataTypes.STRING, defaultValue: 'Paid' },
+  date: { type: DataTypes.STRING },
+  duration: { type: DataTypes.STRING },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  videoType: { type: DataTypes.STRING, defaultValue: 'Local' },
+  videoQuality: { type: DataTypes.STRING, defaultValue: 'Active' },
+  videoFile: { type: DataTypes.STRING },
+  videoFile480: { type: DataTypes.STRING },
+  videoFile720: { type: DataTypes.STRING },
+  videoFile1080: { type: DataTypes.STRING },
+  downloadable: { type: DataTypes.STRING, defaultValue: 'Inactive' },
+  downloadUrl: { type: DataTypes.STRING },
+  subtitlesActive: { type: DataTypes.STRING, defaultValue: 'Inactive' },
+  seoTitle: { type: DataTypes.STRING },
+  metaDescription: { type: DataTypes.TEXT },
+  keywords: { type: DataTypes.STRING },
+  views: { type: DataTypes.INTEGER, defaultValue: 0 },
+}, {
+  sequelize,
+  modelName: 'SportsVideo',
+});
+
+module.exports = SportsVideo;

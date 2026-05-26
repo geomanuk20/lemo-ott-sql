@@ -1,17 +1,27 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const TransactionSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true },
-  plan: { type: String, required: true },
-  amount: { type: String, required: true },
-  gateway: { type: String, required: true },
-  paymentId: { type: String, required: true, unique: true },
-  paymentDate: { type: String, required: true },
-  status: { type: String, default: 'Completed' },
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  planId: { type: mongoose.Schema.Types.ObjectId, ref: 'SubscriptionPlan' },
-  couponCode: { type: String }
-}, { timestamps: true });
+class Transaction extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Transaction', TransactionSchema);
+Transaction.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  name: { type: DataTypes.STRING, allowNull: false },
+  email: { type: DataTypes.STRING, allowNull: false },
+  plan: { type: DataTypes.STRING, allowNull: false },
+  amount: { type: DataTypes.STRING, allowNull: false },
+  gateway: { type: DataTypes.STRING, allowNull: false },
+  paymentId: { type: DataTypes.STRING, allowNull: false, unique: true },
+  paymentDate: { type: DataTypes.STRING, allowNull: false },
+  status: { type: DataTypes.STRING, defaultValue: 'Completed' },
+  userId: { type: DataTypes.STRING },
+  planId: { type: DataTypes.STRING },
+  couponCode: { type: DataTypes.STRING }
+}, {
+  sequelize,
+  modelName: 'Transaction',
+});
+
+module.exports = Transaction;

@@ -1,21 +1,31 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const tvChannelSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  description: { type: String },
-  category: { type: mongoose.Schema.Types.ObjectId, ref: 'TVCategory', required: true },
-  tvAccess: { type: String, default: 'Paid' },
-  status: { type: String, default: 'Active' },
-  streamType: { type: String, default: 'HLS/m3u8 / MPEG-DASH / YouTube / Vimeo' },
-  server1Url: { type: String },
-  server2Url: { type: String },
-  server3Url: { type: String },
-  embedCode: { type: String },
-  logo: { type: String },
-  seoTitle: { type: String },
-  metaDescription: { type: String },
-  keywords: { type: String },
-  views: { type: Number, default: 0 },
-}, { timestamps: true });
+class TVChannel extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('TVChannel', tvChannelSchema);
+TVChannel.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  name: { type: DataTypes.STRING, allowNull: false },
+  description: DataTypes.TEXT,
+  category: { type: DataTypes.STRING, allowNull: false },
+  tvAccess: { type: DataTypes.STRING, defaultValue: 'Paid' },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  streamType: { type: DataTypes.STRING, defaultValue: 'HLS/m3u8 / MPEG-DASH / YouTube / Vimeo' },
+  server1Url: { type: DataTypes.STRING },
+  server2Url: { type: DataTypes.STRING },
+  server3Url: { type: DataTypes.STRING },
+  embedCode: { type: DataTypes.TEXT },
+  logo: { type: DataTypes.STRING },
+  seoTitle: { type: DataTypes.STRING },
+  metaDescription: { type: DataTypes.TEXT },
+  keywords: { type: DataTypes.STRING },
+  views: { type: DataTypes.INTEGER, defaultValue: 0 },
+}, {
+  sequelize,
+  modelName: 'TVChannel',
+});
+
+module.exports = TVChannel;

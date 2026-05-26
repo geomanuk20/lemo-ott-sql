@@ -1,40 +1,47 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const newReleaseSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  description: String,
-  sortInfo: String,
-  upcoming: { type: String, default: 'No' },
-  access: { type: String, default: 'Paid' },
-  language: { type: String, required: true },
-  genres: [String],
-  actors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Actor' }],
-  directors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Director' }],
-  imdbRating: String,
-  contentRating: { type: String, default: '16+' },
-  releaseYear: Number,
-  duration: String,
-  poster: String,
-  thumbnail: String,
-  banner: String,
-  trailerUrl: String,
-  videoType: { type: String, default: 'Local' },
-  videoQuality: { type: String, default: '8K Ultra HD' },
-  videoFile: String,
-  videoFile480: String,
-  videoFile720: String,
-  videoFile1080: String,
-  subtitlesActive: { type: String, default: 'Inactive' },
-  subtitles: [{
-    language: String,
-    url: String
-  }],
-  status: { type: String, default: 'Active' },
-  seoTitle: String,
-  metaDescription: String,
-  keywords: String,
-  imdbId: String,
-  views: { type: Number, default: 0 },
-}, { timestamps: true });
+class NewRelease extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('NewRelease', newReleaseSchema);
+NewRelease.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  title: { type: DataTypes.STRING, allowNull: false },
+  description: DataTypes.TEXT,
+  sortInfo: DataTypes.STRING,
+  upcoming: { type: DataTypes.STRING, defaultValue: 'No' },
+  access: { type: DataTypes.STRING, defaultValue: 'Paid' },
+  language: { type: DataTypes.STRING, allowNull: false },
+  genres: { type: DataTypes.JSON, defaultValue: [] },
+  actors: { type: DataTypes.JSON, defaultValue: [] },
+  directors: { type: DataTypes.JSON, defaultValue: [] },
+  imdbRating: DataTypes.STRING,
+  contentRating: { type: DataTypes.STRING, defaultValue: '16+' },
+  releaseYear: DataTypes.INTEGER,
+  duration: DataTypes.STRING,
+  poster: DataTypes.STRING,
+  thumbnail: DataTypes.STRING,
+  banner: DataTypes.STRING,
+  trailerUrl: DataTypes.STRING,
+  videoType: { type: DataTypes.STRING, defaultValue: 'Local' },
+  videoQuality: { type: DataTypes.STRING, defaultValue: '8K Ultra HD' },
+  videoFile: DataTypes.STRING,
+  videoFile480: DataTypes.STRING,
+  videoFile720: DataTypes.STRING,
+  videoFile1080: DataTypes.STRING,
+  subtitlesActive: { type: DataTypes.STRING, defaultValue: 'Inactive' },
+  subtitles: { type: DataTypes.JSON, defaultValue: [] },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  seoTitle: DataTypes.STRING,
+  metaDescription: DataTypes.TEXT,
+  keywords: DataTypes.STRING,
+  imdbId: DataTypes.STRING,
+  views: { type: DataTypes.INTEGER, defaultValue: 0 },
+}, {
+  sequelize,
+  modelName: 'NewRelease',
+});
+
+module.exports = NewRelease;

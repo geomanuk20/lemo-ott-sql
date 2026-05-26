@@ -1,8 +1,8 @@
 const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('./database');
+const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const crypto = require('crypto');
@@ -10,10 +10,6 @@ const axios = require('axios');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
-
-// Enable Mongoose buffering with a reasonable timeout
-mongoose.set('bufferCommands', true);
-mongoose.set('bufferTimeoutMS', 15000);
 
 const JWT_SECRET = process.env.JWT_SECRET || 'video_ott_secret_key_2026';
 
@@ -95,90 +91,98 @@ const TVCategory = require('./models/TVCategory');
 const Asset = require('./models/Asset');
 const Experience = require('./models/Experience');
 
-const reCaptchaSettingsSchema = new mongoose.Schema({
-  siteKey: { type: String, default: 'Hidden in Demo' },
-  secretKey: { type: String, default: 'Hidden in Demo' },
-  login: { type: String, default: 'OFF' },
-  signup: { type: String, default: 'OFF' },
-  forgotPassword: { type: String, default: 'OFF' },
-  contactUs: { type: String, default: 'ON' }
-});
-const ReCaptchaSettings = mongoose.model('ReCaptchaSettings', reCaptchaSettingsSchema);
+class ReCaptchaSettings extends MongooseCompatibleModel {}
+ReCaptchaSettings.init({
+  _id: { type: DataTypes.STRING, primaryKey: true, defaultValue: () => require('crypto').randomUUID() },
+  siteKey: { type: DataTypes.STRING, defaultValue: 'Hidden in Demo' },
+  secretKey: { type: DataTypes.STRING, defaultValue: 'Hidden in Demo' },
+  login: { type: DataTypes.STRING, defaultValue: 'OFF' },
+  signup: { type: DataTypes.STRING, defaultValue: 'OFF' },
+  forgotPassword: { type: DataTypes.STRING, defaultValue: 'OFF' },
+  contactUs: { type: DataTypes.STRING, defaultValue: 'ON' }
+}, { sequelize, modelName: 'ReCaptchaSettings' });
 
-const bannerAdsSchema = new mongoose.Schema({
-  homeTop: { type: String, default: '' },
-  homeBottom: { type: String, default: '' },
-  listTop: { type: String, default: '' },
-  listBottom: { type: String, default: '' },
-  detailsTop: { type: String, default: '' },
-  detailsBottom: { type: String, default: '' },
-  otherPagesTop: { type: String, default: '' },
-  otherPagesBottom: { type: String, default: '' }
-});
-const BannerAds = mongoose.model('BannerAds', bannerAdsSchema);
+class BannerAds extends MongooseCompatibleModel {}
+BannerAds.init({
+  _id: { type: DataTypes.STRING, primaryKey: true, defaultValue: () => require('crypto').randomUUID() },
+  homeTop: { type: DataTypes.STRING, defaultValue: '' },
+  homeBottom: { type: DataTypes.STRING, defaultValue: '' },
+  listTop: { type: DataTypes.STRING, defaultValue: '' },
+  listBottom: { type: DataTypes.STRING, defaultValue: '' },
+  detailsTop: { type: DataTypes.STRING, defaultValue: '' },
+  detailsBottom: { type: DataTypes.STRING, defaultValue: '' },
+  otherPagesTop: { type: DataTypes.STRING, defaultValue: '' },
+  otherPagesBottom: { type: DataTypes.STRING, defaultValue: '' }
+}, { sequelize, modelName: 'BannerAds' });
 
-const maintenanceSettingsSchema = new mongoose.Schema({
-  status: { type: Boolean, default: false },
-  title: { type: String, default: 'The Website Under Maintenance!' },
-  description: { type: String, default: 'This Website Under Maintenance!' },
-  secret: { type: String, default: 'viaviweb' }
-});
-const MaintenanceSettings = mongoose.model('MaintenanceSettings', maintenanceSettingsSchema);
+class MaintenanceSettings extends MongooseCompatibleModel {}
+MaintenanceSettings.init({
+  _id: { type: DataTypes.STRING, primaryKey: true, defaultValue: () => require('crypto').randomUUID() },
+  status: { type: DataTypes.BOOLEAN, defaultValue: false },
+  title: { type: DataTypes.STRING, defaultValue: 'The Website Under Maintenance!' },
+  description: { type: DataTypes.TEXT, defaultValue: 'This Website Under Maintenance!' },
+  secret: { type: DataTypes.STRING, defaultValue: 'viaviweb' }
+}, { sequelize, modelName: 'MaintenanceSettings' });
 
-const appVerifySettingsSchema = new mongoose.Schema({
-  purchaseCode: { type: String, default: '' },
-  buyerName: { type: String, default: '' },
-  appPackageName: { type: String, default: '' }
-});
-const AppVerifySettings = mongoose.model('AppVerifySettings', appVerifySettingsSchema);
+class AppVerifySettings extends MongooseCompatibleModel {}
+AppVerifySettings.init({
+  _id: { type: DataTypes.STRING, primaryKey: true, defaultValue: () => require('crypto').randomUUID() },
+  purchaseCode: { type: DataTypes.STRING, defaultValue: '' },
+  buyerName: { type: DataTypes.STRING, defaultValue: '' },
+  appPackageName: { type: DataTypes.STRING, defaultValue: '' }
+}, { sequelize, modelName: 'AppVerifySettings' });
 
-const androidAppSettingsSchema = new mongoose.Schema({
-  appName: { type: String, default: 'Video OTT' },
-  appLogo: { type: String, default: '' },
-  appEmail: { type: String, default: 'admin@video.com' },
-  appAuthor: { type: String, default: 'Video' },
-  appContact: { type: String, default: '' },
-  appWebsite: { type: String, default: '' },
-  appDescription: { type: String, default: '' },
-  appVersion: { type: String, default: '1.0.0' },
-  appUpdateStatus: { type: String, default: 'OFF' },
-  appUpdateMsg: { type: String, default: '' },
-  appUpdateUrl: { type: String, default: '' },
-  appCancelBtn: { type: String, default: 'OFF' }
-});
-const AndroidAppSettings = mongoose.model('AndroidAppSettings', androidAppSettingsSchema);
+class AndroidAppSettings extends MongooseCompatibleModel {}
+AndroidAppSettings.init({
+  _id: { type: DataTypes.STRING, primaryKey: true, defaultValue: () => require('crypto').randomUUID() },
+  appName: { type: DataTypes.STRING, defaultValue: 'Video OTT' },
+  appLogo: { type: DataTypes.STRING, defaultValue: '' },
+  appEmail: { type: DataTypes.STRING, defaultValue: 'admin@video.com' },
+  appAuthor: { type: DataTypes.STRING, defaultValue: 'Video' },
+  appContact: { type: DataTypes.STRING, defaultValue: '' },
+  appWebsite: { type: DataTypes.STRING, defaultValue: '' },
+  appDescription: { type: DataTypes.TEXT, defaultValue: '' },
+  appVersion: { type: DataTypes.STRING, defaultValue: '1.0.0' },
+  appUpdateStatus: { type: DataTypes.STRING, defaultValue: 'OFF' },
+  appUpdateMsg: { type: DataTypes.TEXT, defaultValue: '' },
+  appUpdateUrl: { type: DataTypes.STRING, defaultValue: '' },
+  appCancelBtn: { type: DataTypes.STRING, defaultValue: 'OFF' }
+}, { sequelize, modelName: 'AndroidAppSettings' });
 
-const appAdSettingsSchema = new mongoose.Schema({
-  adStatus: { type: String, default: 'OFF' },
-  adType: { type: String, default: 'Admob' },
-  admobPublisherId: { type: String, default: '' },
-  admobBannerAdId: { type: String, default: '' },
-  admobInterstitialAdId: { type: String, default: '' },
-  admobNativeAdId: { type: String, default: '' },
-  admobRewardAdId: { type: String, default: '' },
-  facebookBannerAdId: { type: String, default: '' },
-  facebookInterstitialAdId: { type: String, default: '' },
-  facebookNativeAdId: { type: String, default: '' }
-});
-const AppAdSettings = mongoose.model('AppAdSettings', appAdSettingsSchema);
+class AppAdSettings extends MongooseCompatibleModel {}
+AppAdSettings.init({
+  _id: { type: DataTypes.STRING, primaryKey: true, defaultValue: () => require('crypto').randomUUID() },
+  adStatus: { type: DataTypes.STRING, defaultValue: 'OFF' },
+  adType: { type: DataTypes.STRING, defaultValue: 'Admob' },
+  admobPublisherId: { type: DataTypes.STRING, defaultValue: '' },
+  admobBannerAdId: { type: DataTypes.STRING, defaultValue: '' },
+  admobInterstitialAdId: { type: DataTypes.STRING, defaultValue: '' },
+  admobNativeAdId: { type: DataTypes.STRING, defaultValue: '' },
+  admobRewardAdId: { type: DataTypes.STRING, defaultValue: '' },
+  facebookBannerAdId: { type: DataTypes.STRING, defaultValue: '' },
+  facebookInterstitialAdId: { type: DataTypes.STRING, defaultValue: '' },
+  facebookNativeAdId: { type: DataTypes.STRING, defaultValue: '' }
+}, { sequelize, modelName: 'AppAdSettings' });
 
-const appNotificationSettingsSchema = new mongoose.Schema({
-  onesignalAppId: { type: String, default: '' },
-  onesignalRestApiKey: { type: String, default: '' }
-});
-const AppNotificationSettings = mongoose.model('AppNotificationSettings', appNotificationSettingsSchema);
+class AppNotificationSettings extends MongooseCompatibleModel {}
+AppNotificationSettings.init({
+  _id: { type: DataTypes.STRING, primaryKey: true, defaultValue: () => require('crypto').randomUUID() },
+  onesignalAppId: { type: DataTypes.STRING, defaultValue: '' },
+  onesignalRestApiKey: { type: DataTypes.STRING, defaultValue: '' }
+}, { sequelize, modelName: 'AppNotificationSettings' });
 
-const menuSettingsSchema = new mongoose.Schema({
-  shows: { type: String, default: 'ON' },
-  movies: { type: String, default: 'ON' },
-  sports: { type: String, default: 'ON' },
-  liveTv: { type: String, default: 'ON' },
-  shortFilms: { type: String, default: 'ON' },
-  webSeries: { type: String, default: 'ON' }
-});
-const MenuSettings = mongoose.model('MenuSettings', menuSettingsSchema);
+class MenuSettings extends MongooseCompatibleModel {}
+MenuSettings.init({
+  _id: { type: DataTypes.STRING, primaryKey: true, defaultValue: () => require('crypto').randomUUID() },
+  shows: { type: DataTypes.STRING, defaultValue: 'ON' },
+  movies: { type: DataTypes.STRING, defaultValue: 'ON' },
+  sports: { type: DataTypes.STRING, defaultValue: 'ON' },
+  liveTv: { type: DataTypes.STRING, defaultValue: 'ON' },
+  shortFilms: { type: DataTypes.STRING, defaultValue: 'ON' },
+  webSeries: { type: DataTypes.STRING, defaultValue: 'ON' }
+}, { sequelize, modelName: 'MenuSettings' });
 // jwt already declared at top
-const { upload } = require('./cloudinaryConfig');
+const { upload } = require('./uploadConfig');
 const { uploadToMux, getPlaybackPolicyCached, signPlaybackId } = require('./muxService');
 const multer = require('multer');
 
@@ -287,22 +291,27 @@ app.post('/api/upload', (req, res) => {
       return res.status(400).json({ message: 'No file uploaded' });
     }
 
-    let fileUrl = req.file.path;
+    let fileUrl = '/uploads/' + req.file.filename;
     const isVideo = req.file.mimetype.startsWith('video/') || req.file.originalname.match(/\.(mp4|mkv|webm|avi|mov)$/i);
 
     if (isVideo && process.env.MUX_TOKEN_ID && process.env.MUX_TOKEN_SECRET) {
       try {
         console.log(`Video detected: ${req.file.originalname}. Ingesting to Mux...`);
-        const muxUrl = await uploadToMux(fileUrl);
+        const absolutePath = req.file.path; // Mux needs to know where it is, but Mux ingestion of a local file by URL won't work easily unless the server is public.
+        // Actually, uploadToMux in muxService takes a file URL. If it's localhost, Mux can't fetch it!
+        // We will leave the Mux call here, but note that it might fail if the server is not publicly accessible.
+        const reqHost = req.protocol + '://' + req.get('host');
+        const fullPublicUrl = reqHost + fileUrl;
+        const muxUrl = await uploadToMux(fullPublicUrl);
         if (muxUrl) {
           console.log(`Mux playback URL created: ${muxUrl}`);
           fileUrl = muxUrl;
         }
       } catch (muxErr) {
-        console.error('Mux ingestion failed, falling back to Cloudinary URL:', muxErr.message);
+        console.error('Mux ingestion failed, falling back to local URL:', muxErr.message);
       }
     } else {
-      console.log('File uploaded to Cloudinary:', fileUrl);
+      console.log('File uploaded locally:', fileUrl);
     }
 
     res.json({ url: fileUrl });
@@ -959,17 +968,23 @@ app.post('/api/reset-password', async (req, res) => {
 // Admin Seeding Function
 const seedAdmin = async () => {
   try {
+    console.log('--- ENTERING SEED ADMIN ---');
     const adminExists = await User.findOne({ email: 'admin@video.com' });
+    console.log('--- ADMIN EXISTS CHECKED ---', !!adminExists);
     if (!adminExists) {
+      console.log('--- CREATING ADMIN USER ---');
       const admin = new User({
         email: 'admin@video.com',
         password: 'adminpassword', 
         role: 'admin'
       });
+      console.log('--- CALLING ADMIN SAVE ---');
       await admin.save();
+      console.log('--- ADMIN SAVE COMPLETE ---');
       console.log('Default admin created');
     }
 
+    console.log('--- CHECKING LANGUAGES ---');
     // Seed Languages if none exist
     const langCount = await Language.countDocuments();
     if (langCount === 0) {
@@ -1027,17 +1042,17 @@ app.get('/api/stats', async (req, res) => {
       usersCount, languagesCount, genresCount, sportsCount,
       liveTvCount, transactionsCount, allTransactions
     ] = await Promise.all([
-      Movie.countDocuments().maxTimeMS(5000),
-      Show.countDocuments().maxTimeMS(5000),
-      Season.countDocuments().maxTimeMS(5000),
-      Episode.countDocuments().maxTimeMS(5000),
-      User.countDocuments().maxTimeMS(5000),
-      Language.countDocuments().maxTimeMS(5000),
-      Genre.countDocuments().maxTimeMS(5000),
-      SportsVideo.countDocuments().maxTimeMS(5000),
-      TVChannel.countDocuments().maxTimeMS(5000),
-      Transaction.countDocuments().maxTimeMS(5000),
-      Transaction.find({ status: 'Completed' }).lean().maxTimeMS(5000)
+      Movie.countDocuments(),
+      Show.countDocuments(),
+      Season.countDocuments(),
+      Episode.countDocuments(),
+      User.countDocuments(),
+      Language.countDocuments(),
+      Genre.countDocuments(),
+      SportsVideo.countDocuments(),
+      TVChannel.countDocuments(),
+      Transaction.countDocuments(),
+      Transaction.find({ status: 'Completed' }).lean()
     ]);
 
     const now = new Date();
@@ -1371,7 +1386,7 @@ const seedExperiences = async () => {
   try {
     const count = await Experience.countDocuments();
     if (count === 0) {
-      await Experience.create([
+      await Experience.insertMany([
         { title: 'Access while traveling', description: 'Keep access to your entertainment content while roaming the world. Pick from thousands.', icon: 'Globe', order: 1 },
         { title: 'Stream with no interruptions', description: 'Pause for snacks, not buffering. Stream smoothly with our lightning-fast protocol network.', icon: 'MonitorPlay', order: 2 },
         { title: 'Stay secure at all times', description: 'Securely access and enjoy your favorite content, even on public Wi-Fi. Your connection.', icon: 'Shield', order: 3 }
@@ -1385,38 +1400,20 @@ const seedExperiences = async () => {
 
 const connectDB = async () => {
   try {
-    console.log('Attempting to connect to MongoDB...');
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 45000,
-      socketTimeoutMS: 120000, // 2 minutes
-      connectTimeoutMS: 60000, // 1 minute
-      family: 4, 
-      maxPoolSize: 50,
-      retryWrites: true,
-      retryReads: true,
-      heartbeatFrequencyMS: 10000
-    });
-    
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
+    console.log('Attempting to connect and sync SQLite database...');
+    console.log('Attempting to connect to database...');
+    await sequelize.authenticate();
+    console.log('Database Connected.');
     
     // Run seeds only after a stable connection
     await runAllSeeds();
-    console.log('MongoDB connection stable and ready.');
+    console.log('Database initialization sequence completed.');
   } catch (err) {
-    console.error('CRITICAL: MongoDB connection failed:', err.message);
-    // On critical failure, wait and retry instead of exiting immediately
+    console.error('CRITICAL: Database initialization failed:', err.message);
     console.log('Retrying connection in 5 seconds...');
-    setTimeout(connectDB, 5000);
+    setTimeout(() => process.exit(1), 5000);
   }
 };
-
-mongoose.connection.on('error', err => {
-  console.error('Mongoose live connection error:', err);
-});
-
-mongoose.connection.on('disconnected', () => {
-  console.log('Mongoose disconnected. Awaiting automatic reconnection...');
-});
 
 // Start listening immediately to prevent Hostinger 500/504 deployment/health check timeout
 app.listen(PORT, () => {
@@ -1602,7 +1599,8 @@ app.put('/api/payment-gateways/:id', async (req, res) => {
 const seedGateways = async () => {
   try {
     // 1. Delete legacy gateways
-    await PaymentGateway.deleteMany({ name: { $nin: ['PhonePe', 'Razorpay'] } });
+    const Op = require('sequelize').Op;
+    await PaymentGateway.destroy({ where: { name: { [Op.notIn]: ['PhonePe', 'Razorpay'] } } });
 
     // 2. Ensure PhonePe exists uniquely
     const phonePeCount = await PaymentGateway.countDocuments({ name: 'PhonePe' });

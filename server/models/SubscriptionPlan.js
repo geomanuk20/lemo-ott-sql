@@ -1,14 +1,24 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const SubscriptionPlanSchema = new mongoose.Schema({
-  planName: { type: String, required: true },
-  duration: { type: String, required: true },
-  price: { type: String, required: true },
-  deviceLimit: { type: String, required: true },
-  ads: { type: String, default: 'OFF' },
-  streamingQuality: { type: String, default: 'HD' },
-  status: { type: String, default: 'Active' },
-  getStarted: { type: String, default: 'ON' }
-}, { timestamps: true });
+class SubscriptionPlan extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('SubscriptionPlan', SubscriptionPlanSchema);
+SubscriptionPlan.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  planName: { type: DataTypes.STRING, allowNull: false },
+  duration: { type: DataTypes.STRING, allowNull: false },
+  price: { type: DataTypes.STRING, allowNull: false },
+  deviceLimit: { type: DataTypes.STRING, allowNull: false },
+  ads: { type: DataTypes.STRING, defaultValue: 'OFF' },
+  streamingQuality: { type: DataTypes.STRING, defaultValue: 'HD' },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  getStarted: { type: DataTypes.STRING, defaultValue: 'ON' }
+}, {
+  sequelize,
+  modelName: 'SubscriptionPlan',
+});
+
+module.exports = SubscriptionPlan;

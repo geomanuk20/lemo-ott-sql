@@ -1,12 +1,22 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const homeSectionSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  sectionType: { type: String, enum: ['Movie', 'New Release', 'Short Film', 'Short Web Series', 'Shows', 'Sports', 'Live TV', 'Language', 'Genre', ''], default: '' },
-  layout: { type: String, enum: ['Grid', 'Slider', 'Horizontal'], default: 'Slider' },
-  limit: { type: Number, default: 10 },
-  status: { type: String, default: 'Active' },
-  order: { type: Number, default: 0 }
-}, { timestamps: true });
+class HomeSection extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('HomeSection', homeSectionSchema);
+HomeSection.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  title: { type: DataTypes.STRING, allowNull: false },
+  sectionType: { type: DataTypes.STRING, defaultValue: '' },
+  layout: { type: DataTypes.STRING, defaultValue: 'Slider' },
+  limit: { type: DataTypes.INTEGER, defaultValue: 10 },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  order: { type: DataTypes.INTEGER, defaultValue: 0 }
+}, {
+  sequelize,
+  modelName: 'HomeSection',
+});
+
+module.exports = HomeSection;

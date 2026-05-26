@@ -1,16 +1,25 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const languageSchema = new mongoose.Schema({
+class Language extends MongooseCompatibleModel {}
+
+Language.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
   name: {
-    type: String,
-    required: true,
-    unique: true,
-    trim: true
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true
   },
   status: {
-    type: Boolean,
-    default: true
+    type: DataTypes.BOOLEAN,
+    defaultValue: true
   }
-}, { timestamps: true });
+}, {
+  sequelize,
+  modelName: 'Language',
+});
 
-module.exports = mongoose.model('Language', languageSchema);
+module.exports = Language;

@@ -1,37 +1,44 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const episodeSchema = new mongoose.Schema({
-  imdbId: String,
-  title: { type: String, required: true },
-  description: String,
-  access: { type: String, default: 'Paid' },
-  showId: { type: mongoose.Schema.Types.ObjectId, ref: 'Show', required: true },
-  seasonId: { type: mongoose.Schema.Types.ObjectId, ref: 'Season' },
-  imdbRating: String,
-  releaseDate: Date,
-  duration: String,
-  status: { type: String, default: 'Active' },
-  
-  poster: String,
-  videoType: { type: String, default: 'Local' },
-  videoQuality: { type: String, default: 'Active' },
-  videoFile: String,
-  videoFile480: String,
-  videoFile720: String,
-  videoFile1080: String,
-  
-  downloadable: { type: String, default: 'Inactive' },
-  downloadUrl: String,
-  
-  subtitlesActive: { type: String, default: 'Inactive' },
-  subtitles: [{
-    language: String,
-    url: String
-  }],
-  
-  seoTitle: String,
-  metaDescription: String,
-  keywords: String
-}, { timestamps: true });
+class Episode extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Episode', episodeSchema);
+Episode.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  imdbId: DataTypes.STRING,
+  title: { type: DataTypes.STRING, allowNull: false },
+  description: DataTypes.TEXT,
+  access: { type: DataTypes.STRING, defaultValue: 'Paid' },
+  showId: { type: DataTypes.STRING, allowNull: false },
+  seasonId: { type: DataTypes.STRING },
+  imdbRating: DataTypes.STRING,
+  releaseDate: DataTypes.DATE,
+  duration: DataTypes.STRING,
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  
+  poster: DataTypes.STRING,
+  videoType: { type: DataTypes.STRING, defaultValue: 'Local' },
+  videoQuality: { type: DataTypes.STRING, defaultValue: 'Active' },
+  videoFile: DataTypes.STRING,
+  videoFile480: DataTypes.STRING,
+  videoFile720: DataTypes.STRING,
+  videoFile1080: DataTypes.STRING,
+  
+  downloadable: { type: DataTypes.STRING, defaultValue: 'Inactive' },
+  downloadUrl: DataTypes.STRING,
+  
+  subtitlesActive: { type: DataTypes.STRING, defaultValue: 'Inactive' },
+  subtitles: { type: DataTypes.JSON, defaultValue: [] },
+  
+  seoTitle: DataTypes.STRING,
+  metaDescription: DataTypes.TEXT,
+  keywords: DataTypes.STRING
+}, {
+  sequelize,
+  modelName: 'Episode',
+});
+
+module.exports = Episode;

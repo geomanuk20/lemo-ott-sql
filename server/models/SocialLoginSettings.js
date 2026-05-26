@@ -1,13 +1,23 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const SocialLoginSettingsSchema = new mongoose.Schema({
-  googleLogin: { type: String, default: 'ON' },
-  googleClientId: { type: String, default: 'Hidden in Demo' },
-  googleSecret: { type: String, default: 'Hidden in Demo' },
+class SocialLoginSettings extends MongooseCompatibleModel {}
+
+SocialLoginSettings.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  googleLogin: { type: DataTypes.STRING, defaultValue: 'ON' },
+  googleClientId: { type: DataTypes.STRING, defaultValue: 'Hidden in Demo' },
+  googleSecret: { type: DataTypes.STRING, defaultValue: 'Hidden in Demo' },
   
-  facebookLogin: { type: String, default: 'OFF' },
-  facebookAppId: { type: String, default: 'Hidden in Demo' },
-  facebookClientSecret: { type: String, default: 'Hidden in Demo' }
-}, { timestamps: true });
+  facebookLogin: { type: DataTypes.STRING, defaultValue: 'OFF' },
+  facebookAppId: { type: DataTypes.STRING, defaultValue: 'Hidden in Demo' },
+  facebookClientSecret: { type: DataTypes.STRING, defaultValue: 'Hidden in Demo' }
+}, {
+  sequelize,
+  modelName: 'SocialLoginSettings',
+});
 
-module.exports = mongoose.model('SocialLoginSettings', SocialLoginSettingsSchema);
+module.exports = SocialLoginSettings;

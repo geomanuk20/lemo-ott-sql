@@ -1,47 +1,56 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const movieSchema = new mongoose.Schema({
-  imdbId: String,
-  title: { type: String, required: true },
-  contentType: { type: String, default: 'Movie' },
-  description: String,
-  sortInfo: String,
-  upcoming: { type: String, default: 'No' },
-  seriesAccess: { type: String, default: 'Paid' },
-  access: { type: String, default: 'Paid' }, // Legacy support
-  language: { type: String, required: true },
-  genres: [String],
-  actors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Actor' }],
-  directors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Director' }],
-  imdbRating: String,
-  contentRating: { type: String, default: '16+' },
-  releaseDate: Date,
-  duration: String,
-  status: { type: String, default: 'Active' },
-  
-  thumbnail: String,
-  poster: String,
-  trailerUrl: String,
-  videoType: { type: String, default: 'Local' },
-  videoQuality: { type: String, default: '8K Ultra HD' },
-  videoFile: String,
-  videoFile480: String,
-  videoFile720: String,
-  videoFile1080: String,
-  
-  downloadable: { type: String, default: 'Inactive' },
-  downloadUrl: String,
-  
-  subtitlesActive: { type: String, default: 'Inactive' },
-  subtitles: [{
-    language: String,
-    url: String
-  }],
-  
-  seoTitle: String,
-  metaDescription: String,
-  keywords: String,
-  views: { type: Number, default: 0 },
-}, { timestamps: true });
+class Movie extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Movie', movieSchema);
+Movie.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  imdbId: DataTypes.STRING,
+  title: { type: DataTypes.STRING, allowNull: false },
+  contentType: { type: DataTypes.STRING, defaultValue: 'Movie' },
+  description: DataTypes.TEXT,
+  sortInfo: DataTypes.STRING,
+  upcoming: { type: DataTypes.STRING, defaultValue: 'No' },
+  seriesAccess: { type: DataTypes.STRING, defaultValue: 'Paid' },
+  access: { type: DataTypes.STRING, defaultValue: 'Paid' }, // Legacy support
+  language: { type: DataTypes.STRING, allowNull: false },
+  imdbRating: DataTypes.STRING,
+  contentRating: { type: DataTypes.STRING, defaultValue: '16+' },
+  releaseDate: DataTypes.DATE,
+  duration: DataTypes.STRING,
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  
+  thumbnail: DataTypes.STRING,
+  poster: DataTypes.STRING,
+  trailerUrl: DataTypes.STRING,
+  videoType: { type: DataTypes.STRING, defaultValue: 'Local' },
+  videoQuality: { type: DataTypes.STRING, defaultValue: '8K Ultra HD' },
+  videoFile: DataTypes.STRING,
+  videoFile480: DataTypes.STRING,
+  videoFile720: DataTypes.STRING,
+  videoFile1080: DataTypes.STRING,
+  
+  downloadable: { type: DataTypes.STRING, defaultValue: 'Inactive' },
+  downloadUrl: DataTypes.STRING,
+  
+  subtitlesActive: { type: DataTypes.STRING, defaultValue: 'Inactive' },
+  
+  // JSON arrays
+  genres: { type: DataTypes.JSON, defaultValue: [] },
+  actors: { type: DataTypes.JSON, defaultValue: [] },
+  directors: { type: DataTypes.JSON, defaultValue: [] },
+  subtitles: { type: DataTypes.JSON, defaultValue: [] },
+  
+  seoTitle: DataTypes.STRING,
+  metaDescription: DataTypes.TEXT,
+  keywords: DataTypes.STRING,
+  views: { type: DataTypes.INTEGER, defaultValue: 0 },
+}, {
+  sequelize,
+  modelName: 'Movie',
+});
+
+module.exports = Movie;

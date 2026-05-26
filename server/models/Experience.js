@@ -1,11 +1,21 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const experienceSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  description: { type: String, required: true },
-  icon: { type: String, default: 'Globe' },
-  order: { type: Number, default: 0 },
-  status: { type: String, default: 'Active' }
-}, { timestamps: true });
+class Experience extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Experience', experienceSchema);
+Experience.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  title: { type: DataTypes.STRING, allowNull: false },
+  description: { type: DataTypes.STRING, allowNull: false },
+  icon: { type: DataTypes.STRING, defaultValue: 'Globe' },
+  order: { type: DataTypes.INTEGER, defaultValue: 0 },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' }
+}, {
+  sequelize,
+  modelName: 'Experience',
+});
+
+module.exports = Experience;

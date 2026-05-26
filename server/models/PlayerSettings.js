@@ -1,16 +1,26 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const PlayerSettingsSchema = new mongoose.Schema({
-  playerStyle: { type: String, default: 'Clasic Dark' },
-  vectorIcons: { type: String, default: 'NO' },
-  autoplay: { type: String, default: 'NO' },
-  rewindForward: { type: String, default: 'YES' },
-  watermark: { type: String, default: 'YES' },
-  watermarkLogo: { type: String, default: 'upload/player_logo.png' },
-  watermarkPosition: { type: String, default: 'Top Right' },
-  watermarkUrl: { type: String, default: '#' },
-  theoplayerLicense: { type: String, default: '' },
-  theoplayerLibrary: { type: String, default: 'https://cdn.jsdelivr.net/npm/theoplayer@6.0.0/' }
-}, { timestamps: true });
+class PlayerSettings extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('PlayerSettings', PlayerSettingsSchema);
+PlayerSettings.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  playerStyle: { type: DataTypes.STRING, defaultValue: 'Clasic Dark' },
+  vectorIcons: { type: DataTypes.STRING, defaultValue: 'NO' },
+  autoplay: { type: DataTypes.STRING, defaultValue: 'NO' },
+  rewindForward: { type: DataTypes.STRING, defaultValue: 'YES' },
+  watermark: { type: DataTypes.STRING, defaultValue: 'YES' },
+  watermarkLogo: { type: DataTypes.STRING, defaultValue: 'upload/player_logo.png' },
+  watermarkPosition: { type: DataTypes.STRING, defaultValue: 'Top Right' },
+  watermarkUrl: { type: DataTypes.STRING, defaultValue: '#' },
+  theoplayerLicense: { type: DataTypes.STRING, defaultValue: '' },
+  theoplayerLibrary: { type: DataTypes.STRING, defaultValue: 'https://cdn.jsdelivr.net/npm/theoplayer@6.0.0/' }
+}, {
+  sequelize,
+  modelName: 'PlayerSettings',
+});
+
+module.exports = PlayerSettings;

@@ -1,21 +1,25 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const DashboardStatsSchema = new mongoose.Schema({
-  languages: Number,
-  genres: Number,
-  movies: Number,
-  shows: Number,
-  sports: Number,
-  liveTv: Number,
-  users: Number,
-  transactions: Number,
-  revenue: {
-    daily: Number,
-    weekly: Number,
-    monthly: Number,
-    yearly: Number
+class DashboardStats extends MongooseCompatibleModel {}
+
+DashboardStats.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
   },
-  updatedAt: { type: Date, default: Date.now }
+  languages: { type: DataTypes.INTEGER, defaultValue: 0 },
+  genres: { type: DataTypes.INTEGER, defaultValue: 0 },
+  movies: { type: DataTypes.INTEGER, defaultValue: 0 },
+  shows: { type: DataTypes.INTEGER, defaultValue: 0 },
+  sports: { type: DataTypes.INTEGER, defaultValue: 0 },
+  liveTv: { type: DataTypes.INTEGER, defaultValue: 0 },
+  users: { type: DataTypes.INTEGER, defaultValue: 0 },
+  transactions: { type: DataTypes.INTEGER, defaultValue: 0 },
+  revenue: { type: DataTypes.JSON, defaultValue: { daily: 0, weekly: 0, monthly: 0, yearly: 0 } }
+}, {
+  sequelize,
+  modelName: 'DashboardStats',
 });
 
-module.exports = mongoose.model('DashboardStats', DashboardStatsSchema);
+module.exports = DashboardStats;

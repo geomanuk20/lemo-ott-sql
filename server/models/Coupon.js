@@ -1,13 +1,23 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const CouponSchema = new mongoose.Schema({
-  couponCode: { type: String, required: true, unique: true },
-  couponPercentage: { type: Number, required: true },
-  usersAllow: { type: Number, required: true },
-  couponUsed: { type: Number, default: 0 },
-  expiryDate: { type: String, required: true },
-  status: { type: String, default: 'Active' },
-  showOnFrontend: { type: String, default: 'ON' }
-}, { timestamps: true });
+class Coupon extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Coupon', CouponSchema);
+Coupon.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  couponCode: { type: DataTypes.STRING, allowNull: false, unique: true },
+  couponPercentage: { type: DataTypes.INTEGER, allowNull: false },
+  usersAllow: { type: DataTypes.INTEGER, allowNull: false },
+  couponUsed: { type: DataTypes.INTEGER, defaultValue: 0 },
+  expiryDate: { type: DataTypes.STRING, allowNull: false },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  showOnFrontend: { type: DataTypes.STRING, defaultValue: 'ON' }
+}, {
+  sequelize,
+  modelName: 'Coupon',
+});
+
+module.exports = Coupon;

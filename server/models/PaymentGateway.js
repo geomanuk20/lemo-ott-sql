@@ -1,16 +1,20 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const PaymentGatewaySchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  logo: { type: String }, // URL to logo
-  status: { type: String, default: 'Active' },
-  // These would be stored encrypted in a real app, but for now we store the structure
-  settings: {
-    publishableKey: { type: String },
-    secretKey: { type: String },
-    merchantId: { type: String },
-    isSandbox: { type: Boolean, default: true }
-  }
-}, { timestamps: true });
+class PaymentGateway extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('PaymentGateway', PaymentGatewaySchema);
+PaymentGateway.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  name: { type: DataTypes.STRING, allowNull: false },
+  logo: { type: DataTypes.STRING },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  settings: { type: DataTypes.JSON, defaultValue: {} }
+}, {
+  sequelize,
+  modelName: 'PaymentGateway',
+});
+
+module.exports = PaymentGateway;

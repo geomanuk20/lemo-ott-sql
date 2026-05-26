@@ -1,8 +1,18 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const sportsCategorySchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  status: { type: Boolean, default: true },
-}, { timestamps: true });
+class SportsCategory extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('SportsCategory', sportsCategorySchema);
+SportsCategory.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  name: { type: DataTypes.STRING, allowNull: false },
+  status: { type: DataTypes.BOOLEAN, defaultValue: true },
+}, {
+  sequelize,
+  modelName: 'SportsCategory',
+});
+
+module.exports = SportsCategory;

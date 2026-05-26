@@ -1,56 +1,65 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 const bcrypt = require('bcryptjs');
 
-const UserSchema = new mongoose.Schema({
+class User extends MongooseCompatibleModel {
+  async comparePassword(candidatePassword) {
+    return await bcrypt.compare(candidatePassword, this.password);
+  }
+}
+
+User.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
   email: {
-    type: String,
-    required: true,
+    type: DataTypes.STRING,
+    allowNull: false,
     unique: true
   },
   password: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false
   },
   role: {
-    type: String,
-    enum: ['admin', 'sub-admin', 'subscriber', 'customer'],
-    default: 'customer'
+    type: DataTypes.STRING,
+    defaultValue: 'customer'
   },
-  name: { type: String, default: '' },
-  phone: { type: String, default: '' },
-  profileImage: { type: String, default: '' },
-  status: { type: String, default: 'Active' },
-  subscriptionPlan: { type: String, default: 'Basic Plan' },
-  expiryDate: { type: String, default: '2099-12-31' },
-  authProvider: { type: String, default: 'Email' },
-  isDeleted: { type: Boolean, default: false },
-  resetToken: { type: String, default: null },
-  resetTokenExpiry: { type: Date, default: null },
-  watchlist: [{
-    contentId: { type: mongoose.Schema.Types.ObjectId, required: true },
-    contentType: { type: String, enum: ['movie', 'show', 'sports', 'live'], required: true }
-  }],
-  activeSessions: [{
-    token: { type: String, required: true },
-    deviceId: { type: String, required: true },
-    loginAt: { type: Date, default: Date.now }
-  }],
-  deviceHistory: [{
-    deviceId: { type: String, required: true },
-    status: { type: String, enum: ['Success', 'Blocked (Limit Reached)'], required: true },
-    loginAt: { type: Date, default: Date.now }
-  }]
-}, { timestamps: true });
-
-// Hash password before saving
-UserSchema.pre('save', async function() {
-  if (!this.isModified('password')) return;
-  this.password = await bcrypt.hash(this.password, 10);
+  name: { type: DataTypes.STRING, defaultValue: '' },
+  phone: { type: DataTypes.STRING, defaultValue: '' },
+  profileImage: { type: DataTypes.STRING, defaultValue: '' },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  subscriptionPlan: { type: DataTypes.STRING, defaultValue: 'Basic Plan' },
+  expiryDate: { type: DataTypes.STRING, defaultValue: '2099-12-31' },
+  authProvider: { type: DataTypes.STRING, defaultValue: 'Email' },
+  isDeleted: { type: DataTypes.BOOLEAN, defaultValue: false },
+  resetToken: { type: DataTypes.STRING, defaultValue: null },
+  resetTokenExpiry: { type: DataTypes.DATE, defaultValue: null },
+  
+  // Stored as JSON columns to map directly to Mongoose nested arrays of objects
+  watchlist: {
+    type: DataTypes.JSON,
+    defaultValue: []
+  },
+  activeSessions: {
+    type: DataTypes.JSON,
+    defaultValue: []
+  },
+  deviceHistory: {
+    type: DataTypes.JSON,
+    defaultValue: []
+  }
+}, {
+  sequelize,
+  modelName: 'User',
 });
 
-// Method to compare password
-UserSchema.methods.comparePassword = async function(candidatePassword) {
-  return await bcrypt.compare(candidatePassword, this.password);
-};
+// Hash password before saving if it has been modified
+User.beforeSave(async (user) => {
+  if (user.changed('password')) {
+    user.password = await bcrypt.hash(user.password, 10);
+  }
+});
 
-module.exports = mongoose.model('User', UserSchema);
+module.exports = User;

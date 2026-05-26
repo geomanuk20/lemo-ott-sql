@@ -1,16 +1,25 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const genreSchema = new mongoose.Schema({
+class Genre extends MongooseCompatibleModel {}
+
+Genre.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
   name: {
-    type: String,
-    required: true,
-    unique: true,
-    trim: true
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true
   },
   status: {
-    type: Boolean,
-    default: true
+    type: DataTypes.BOOLEAN,
+    defaultValue: true
   }
-}, { timestamps: true });
+}, {
+  sequelize,
+  modelName: 'Genre',
+});
 
-module.exports = mongoose.model('Genre', genreSchema);
+module.exports = Genre;

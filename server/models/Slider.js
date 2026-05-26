@@ -1,21 +1,31 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const sliderSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  image: { type: String, default: '' },
-  contentType: { type: String, enum: ['Image', 'Video'], default: 'Image' },
-  videoUrl: { type: String, default: '' },
-  section: { type: String, default: 'Main Slider' },
-  postType: { type: String, default: '' },
-  contentId: { type: String, default: '' },
-  displayOn: { type: [String], default: ['Home'] },
-  imdbRating: { type: String, default: '' },
-  releaseYear: { type: String, default: '' },
-  duration: { type: String, default: '' },
-  videoQuality: { type: String, default: '8K Ultra HD' },
-  ccActive: { type: String, default: 'Yes' },
-  status: { type: String, default: 'Active' },
-  link: { type: String, default: '' }
-}, { timestamps: true });
+class Slider extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Slider', sliderSchema);
+Slider.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  title: { type: DataTypes.STRING, allowNull: false },
+  image: { type: DataTypes.STRING, defaultValue: '' },
+  contentType: { type: DataTypes.STRING, defaultValue: 'Image' },
+  videoUrl: { type: DataTypes.STRING, defaultValue: '' },
+  section: { type: DataTypes.STRING, defaultValue: 'Main Slider' },
+  postType: { type: DataTypes.STRING, defaultValue: '' },
+  contentId: { type: DataTypes.STRING, defaultValue: '' },
+  displayOn: { type: DataTypes.JSON, defaultValue: ['Home'] },
+  imdbRating: { type: DataTypes.STRING, defaultValue: '' },
+  releaseYear: { type: DataTypes.STRING, defaultValue: '' },
+  duration: { type: DataTypes.STRING, defaultValue: '' },
+  videoQuality: { type: DataTypes.STRING, defaultValue: '8K Ultra HD' },
+  ccActive: { type: DataTypes.STRING, defaultValue: 'Yes' },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  link: { type: DataTypes.STRING, defaultValue: '' }
+}, {
+  sequelize,
+  modelName: 'Slider',
+});
+
+module.exports = Slider;

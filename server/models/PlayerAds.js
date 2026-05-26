@@ -1,22 +1,31 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const PlayerAdsSchema = new mongoose.Schema({
-  defaultAds: { type: String, default: 'VAST, VMAP and IMA' },
-  sourceType: { type: String, default: 'URL' },
-  sourceUrl: { type: String, default: 'https://cdn.theplayer.com/demos/ads/vast/vast.xml' },
-  
-  // Ad slots
-  ad1Source: { type: String, default: 'https://cdn.theplayer.com/demos/ads/vast/vast.xml' },
-  ad1Timestart: { type: String, default: '00:00:10' },
-  ad1TargetLink: { type: String, default: '#' },
-  
-  ad2Source: { type: String, default: '' },
-  ad2Timestart: { type: String, default: '00:30:00' },
-  ad2TargetLink: { type: String, default: '#' },
-  
-  ad3Source: { type: String, default: '' },
-  ad3Timestart: { type: String, default: '01:30:00' },
-  ad3TargetLink: { type: String, default: '#' }
-}, { timestamps: true });
+class PlayerAds extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('PlayerAds', PlayerAdsSchema);
+PlayerAds.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  defaultAds: { type: DataTypes.STRING, defaultValue: 'VAST, VMAP and IMA' },
+  sourceType: { type: DataTypes.STRING, defaultValue: 'URL' },
+  sourceUrl: { type: DataTypes.STRING, defaultValue: 'https://cdn.theplayer.com/demos/ads/vast/vast.xml' },
+  
+  ad1Source: { type: DataTypes.STRING, defaultValue: 'https://cdn.theplayer.com/demos/ads/vast/vast.xml' },
+  ad1Timestart: { type: DataTypes.STRING, defaultValue: '00:00:10' },
+  ad1TargetLink: { type: DataTypes.STRING, defaultValue: '#' },
+  
+  ad2Source: { type: DataTypes.STRING, defaultValue: '' },
+  ad2Timestart: { type: DataTypes.STRING, defaultValue: '00:30:00' },
+  ad2TargetLink: { type: DataTypes.STRING, defaultValue: '#' },
+  
+  ad3Source: { type: DataTypes.STRING, defaultValue: '' },
+  ad3Timestart: { type: DataTypes.STRING, defaultValue: '01:30:00' },
+  ad3TargetLink: { type: DataTypes.STRING, defaultValue: '#' }
+}, {
+  sequelize,
+  modelName: 'PlayerAds',
+});
+
+module.exports = PlayerAds;

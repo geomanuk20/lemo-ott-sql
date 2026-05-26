@@ -1,12 +1,22 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const seasonSchema = new mongoose.Schema({
-  showId: { type: mongoose.Schema.Types.ObjectId, ref: 'Show', required: true },
-  showName: String,
-  title: { type: String, required: true },
-  status: { type: String, default: 'Active' },
-  poster: String,
-  thumbnail: String,
-}, { timestamps: true });
+class Season extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Season', seasonSchema);
+Season.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  showId: { type: DataTypes.STRING, allowNull: false },
+  showName: DataTypes.STRING,
+  title: { type: DataTypes.STRING, allowNull: false },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' },
+  poster: DataTypes.STRING,
+  thumbnail: DataTypes.STRING,
+}, {
+  sequelize,
+  modelName: 'Season',
+});
+
+module.exports = Season;

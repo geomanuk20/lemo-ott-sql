@@ -1,10 +1,20 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const PageSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  slug: { type: String, required: true, unique: true },
-  content: { type: String },
-  status: { type: String, default: 'Active' }
-}, { timestamps: true });
+class Page extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('Page', PageSchema);
+Page.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  title: { type: DataTypes.STRING, allowNull: false },
+  slug: { type: DataTypes.STRING, allowNull: false, unique: true },
+  content: { type: DataTypes.TEXT },
+  status: { type: DataTypes.STRING, defaultValue: 'Active' }
+}, {
+  sequelize,
+  modelName: 'Page',
+});
+
+module.exports = Page;

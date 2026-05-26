@@ -1,11 +1,21 @@
-const mongoose = require('mongoose');
+const { sequelize, DataTypes, MongooseCompatibleModel } = require('../database');
 
-const SMTPSettingsSchema = new mongoose.Schema({
-  host: { type: String, default: 'Hidden in Demo' },
-  port: { type: String, default: 'Hidden in Demo' },
-  email: { type: String, default: 'Hidden in Demo' },
-  password: { type: String, default: '************' },
-  encryption: { type: String, default: 'SSL' }
-}, { timestamps: true });
+class SMTPSettings extends MongooseCompatibleModel {}
 
-module.exports = mongoose.model('SMTPSettings', SMTPSettingsSchema);
+SMTPSettings.init({
+  _id: {
+    type: DataTypes.STRING,
+    primaryKey: true,
+    defaultValue: () => require('crypto').randomUUID()
+  },
+  host: { type: DataTypes.STRING, defaultValue: 'Hidden in Demo' },
+  port: { type: DataTypes.STRING, defaultValue: 'Hidden in Demo' },
+  email: { type: DataTypes.STRING, defaultValue: 'Hidden in Demo' },
+  password: { type: DataTypes.STRING, defaultValue: '************' },
+  encryption: { type: DataTypes.STRING, defaultValue: 'SSL' }
+}, {
+  sequelize,
+  modelName: 'SMTPSettings',
+});
+
+module.exports = SMTPSettings;
